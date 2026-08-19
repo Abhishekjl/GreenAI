@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GreenAI</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <div class="leaf-badge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">GreenAI</span>
+        <span class="brand-sub">Carbon Tracker</span>
+      </div>
+    </div>
+    <span class="platform-pill" id="platform-pill">Detecting…</span>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-page="0" role="tab">Live</button>
+    <button class="tab" data-page="1" role="tab">Today</button>
+    <button class="tab" data-page="2" role="tab">Week</button>
+  </nav>
+
+  <!-- PAGE 0: LIVE -->
+  <section class="page active" id="page-0">
+    <div class="live-indicator">
+      <span class="pulse-dot"></span>
+      Last query detected
+    </div>
+
+    <!-- HERO CARD -->
+    <div class="hero-card">
+      <div class="query-meta-row" id="query-meta-row">
+        <span class="query-type-badge" id="query-type-badge">text</span>
+        <span class="query-model" id="query-model">—</span>
+        <span class="query-words" id="query-words">— words</span>
+      </div>
+
+      <div class="no-data" id="no-data-msg">
+        <div class="no-data-glyph">🌱</div>
+        <div>No queries detected yet.<br>Use any AI platform to start tracking.</div>
+      </div>
+
+      <div class="co2-display" id="co2-display" style="display:none">
+        <div class="co2-main-row">
+          <div class="co2-figure">
+            <span class="co2-value" id="co2-value">0.0</span>
+            <span class="co2-unit" id="co2-unit">mg CO₂e</span>
+          </div>
+          <span class="severity-badge" id="severity-badge">—</span>
+        </div>
+
+        <div class="meter">
+          <div class="meter-track"></div>
+          <div class="meter-knob" id="meter-knob"></div>
+        </div>
+
+        <div class="co2-footline">
+          <span class="co2-equiv" id="co2-equiv"></span>
+          <span class="co2-estimate-note" id="co2-estimate-note" title="Published per-query estimates vary widely; treat this as a directional figure, best for relative comparisons.">~ estimate</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIP -->
+    <div class="tip-card" id="tip-card" style="display:none">
+      <div class="tip-icon-wrap">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tip-text" id="tip-text"></div>
+        <div class="tip-saving" id="tip-saving"></div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stat-strip">
+      <div class="stat-item">
+        <span class="stat-val" id="session-co2">0.00</span>
+        <span class="stat-lbl">g today</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-val" id="session-queries">0</span>
+        <span class="stat-lbl">queries</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-val" id="session-saved">0.00</span>
+        <span class="stat-lbl">g saved</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 1: TODAY -->
+  <section class="page" id="page-1">
+    <div class="page-section-label">Today — by platform</div>
+
+    <div class="panel platform-breakdown" id="platform-breakdown">
+      <div class="no-data"><div>No data yet for today.</div></div>
+    </div>
+
+    <div class="today-stats" id="today-stats" style="display:none">
+      <div class="stat-strip">
+        <div class="stat-item">
+          <span class="stat-val" id="today-total">0.00</span>
+          <span class="stat-lbl">g total</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-val" id="today-queries">0</span>
+          <span class="stat-lbl">queries</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-val" id="today-top-type">—</span>
+          <span class="stat-lbl">top type</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-card compact" id="today-tip" style="display:none">
+      <div class="tip-icon-wrap">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>
+        </svg>
+      </div>
+      <div class="tip-text" id="today-tip-text"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: WEEKLY -->
+  <section class="page" id="page-2">
+    <div class="page-section-label">Past 7 days</div>
+
+    <div class="panel" id="weekly-bars">
+      <div class="no-data"><div>No data yet.</div></div>
+    </div>
+
+    <div class="stat-strip" style="margin-top:10px">
+      <div class="stat-item">
+        <span class="stat-val" id="week-total">0.00</span>
+        <span class="stat-lbl">g this week</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-val" id="week-queries">0</span>
+        <span class="stat-lbl">queries</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-val" id="week-delta">—</span>
+        <span class="stat-lbl">vs last wk</span>
+      </div>
+    </div>
+
+    <div class="platform-breakdown" id="weekly-platform-breakdown" style="margin-top:10px"></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <span class="footer-note">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      All data stays on your device
+    </span>
+    <button class="footer-clear" id="clear-btn">Clear data</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
